@@ -213,6 +213,7 @@
         App.strategyBadge(m.symbol) + "</span>" +
         (m.open ? '<span class="pill is-positive">' + D.plural(m.open, "position") + " en cours</span>" : "") + "</span>" +
         '<span class="market-pnl ' + D.tone(m.pnl) + '">' + D.money(m.pnl, cur, true) + "</span>" +
+        '<span class="market-mini">' + D.plural(m.count, "trade") + " · " + D.number(rate, 0) + " % réussis</span>" +
         '<span class="winbar" aria-hidden="true"><span style="width:' + rate.toFixed(0) + '%"></span></span>' +
         '<dl class="market-stats">' +
         "<div><dt>Trades</dt><dd>" + m.count + "</dd></div>" +

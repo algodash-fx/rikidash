@@ -66,23 +66,25 @@
     var dayKeys = Object.keys(days);
     var greenDays = dayKeys.filter(function (k) { return days[k].pnl > 0; }).length;
 
-    function kpi(label, value, tone) {
-      return '<div class="hero-kpi"><span class="hero-kpi-label">' + label + '</span><span class="hero-kpi-value ' +
+    // Libellé court (mobile) après le long : « Trades gagnants » devient « Réussite ».
+    function kpi(label, value, tone, short) {
+      return '<div class="hero-kpi"><span class="hero-kpi-label"><span class="lbl-long">' + label + '</span><span class="lbl-short">' +
+        (short || label) + '</span></span><span class="hero-kpi-value ' +
         (tone || "") + '">' + D.escapeHtml(value) + "</span></div>";
     }
 
     el.hero.innerHTML =
-      kpi("Trades gagnants", all.winRate === null ? "–" : D.number(all.winRate, 0) + " %") +
+      kpi("Trades gagnants", all.winRate === null ? "–" : D.number(all.winRate, 0) + " %", "", "Réussite") +
       kpi("Profit factor", all.profitFactor === null ? "–" : D.number(all.profitFactor, 2),
-        all.profitFactor === null ? "" : all.profitFactor >= 1 ? "is-positive" : "is-negative") +
-      kpi("Jours gagnants", dayKeys.length ? greenDays + " / " + dayKeys.length : "–") +
-      kpi("Trades fermés", D.number(all.count, 0));
+        all.profitFactor === null ? "" : all.profitFactor >= 1 ? "is-positive" : "is-negative", "P. factor") +
+      kpi("Jours gagnants", dayKeys.length ? greenDays + " / " + dayKeys.length : "–", "", "Jours verts") +
+      kpi("Trades fermés", D.number(all.count, 0), "", "Trades");
   }
 
   // ------------------------------------------------------------ chiffres clés
 
-  function stat(label, value, valueTone, sub, subTone) {
-    return '<div class="card stat"><span class="stat-label">' + label + "</span>" +
+  function stat(label, value, valueTone, sub, subTone, extra) {
+    return '<div class="card stat' + (extra ? " " + extra : "") + '"><span class="stat-label">' + label + "</span>" +
       '<span class="stat-value ' + (valueTone || "") + '">' + D.escapeHtml(value) + "</span>" +
       '<span class="stat-sub ' + (subTone || "") + '">' + D.escapeHtml(sub) + "</span></div>";
   }
@@ -100,14 +102,15 @@
       (data.simulation
         ? stat("Valeur simulée", D.money(acc.balance, cur), "",
             "Départ " + D.number(data.simulation.capital, 0) + D.NBSP + cur + " · " + D.percent((acc.balance / data.simulation.capital - 1) * 100),
-            D.tone(acc.balance - data.simulation.capital))
-        : stat("Solde", D.money(acc.balance, cur), "", "Équité " + D.money(equity, cur))) +
+            D.tone(acc.balance - data.simulation.capital), "stat-main")
+        : stat("Solde", D.money(acc.balance, cur), "", "Équité " + D.money(equity, cur), "", "stat-main")) +
+      // Sur mobile, la semaine est déjà dans la carte « Cette semaine » et les positions dans leur carte.
       stat("Cette semaine", D.money(week.pnl, cur, true), D.tone(week.pnl),
-        D.percent(week.pct) + " · " + D.plural(week.count, "trade"), D.tone(week.pnl)) +
+        D.percent(week.pct) + " · " + D.plural(week.count, "trade"), D.tone(week.pnl), "stat-desktop") +
       stat("Ce mois", D.money(month.pnl, cur, true), D.tone(month.pnl),
         D.percent(month.pct) + " · " + D.plural(month.count, "trade"), D.tone(month.pnl)) +
       stat("Positions ouvertes", String(data.positions.length), "",
-        data.positions.length ? "Latent " + D.money(latent, cur, true) : "Aucune position", D.tone(latent));
+        data.positions.length ? "Latent " + D.money(latent, cur, true) : "Aucune position", D.tone(latent), "stat-desktop");
   }
 
   // ------------------------------------------------------------------ courbe
@@ -313,6 +316,7 @@
 
   function renderPositions(data) {
     el["positions-count"].textContent = data.positions.length ? String(data.positions.length) : "";
+    el.positions.closest(".card").classList.toggle("is-empty", !data.positions.length);   // carte masquée sur mobile
     el.positions.innerHTML = data.positions.length
       ? App.positionsTable(data.positions, data.account.currency)
       : App.emptyBlock("Aucune position ouverte en ce moment.");
@@ -348,8 +352,8 @@
     week.trades.forEach(function (t) { byMarket[t.symbol] = (byMarket[t.symbol] || 0) + t.pnl; });
     var topMarket = Object.keys(byMarket).sort(function (a, b) { return byMarket[b] - byMarket[a]; })[0];
 
-    function row(label, value, tone) {
-      return '<div class="result"><span>' + label + '</span><span class="result-value ' + (tone || "") + '">' +
+    function row(label, value, tone, extra) {
+      return '<div class="result' + (extra ? " " + extra : "") + '"><span>' + label + '</span><span class="result-value ' + (tone || "") + '">' +
         D.escapeHtml(value) + "</span></div>";
     }
 
@@ -360,10 +364,10 @@
       row("Trades fermés", String(week.count)) +
       row("Réussite", week.winRate === null ? "–" : D.number(week.winRate, 0) + " %") +
       row("Meilleur trade", week.best && week.best.pnl > 0 ? week.best.symbol + "  " + D.money(week.best.pnl, cur, true) : "–",
-        week.best && week.best.pnl > 0 ? "is-positive" : "") +
+        week.best && week.best.pnl > 0 ? "is-positive" : "", "row-desktop") +
       row("Pire trade", week.worst && week.worst.pnl < 0 ? week.worst.symbol + "  " + D.money(week.worst.pnl, cur, true) : "–",
-        week.worst && week.worst.pnl < 0 ? "is-negative" : "") +
-      row("Meilleur marché", topMarket && byMarket[topMarket] > 0 ? topMarket : "–");
+        week.worst && week.worst.pnl < 0 ? "is-negative" : "", "row-desktop") +
+      row("Meilleur marché", topMarket && byMarket[topMarket] > 0 ? topMarket : "–", "", "row-desktop");
   }
 
   // ---------------------------------------------------- derniers trades fermés

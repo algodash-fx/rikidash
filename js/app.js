@@ -124,7 +124,7 @@ window.RikiApp = (function () {
       return "<tr>" +
         "<td>" + D.dateTime(t.closeTime) + "</td>" +
         symbolCell(t) +
-        "<td>" + sideBadge(t) + "</td>" +
+        '<td class="col-side">' + sideBadge(t) + "</td>" +
         '<td class="num col-extra">' + (t.margin == null ? "–" : D.money(t.margin, currency)) + "</td>" +
         '<td class="num col-extra">' + D.price(t.entryPrice) + "</td>" +
         '<td class="num col-extra">' + D.price(t.exitPrice) + "</td>" +
@@ -133,7 +133,7 @@ window.RikiApp = (function () {
         "</tr>";
     }).join("");
     return wrapTable(scroll, "Positions fermées",
-      '<th scope="col">Clôture</th><th scope="col">Marché</th><th scope="col">Sens</th>' +
+      '<th scope="col">Clôture</th><th scope="col">Marché</th><th scope="col" class="col-side">Sens</th>' +
       '<th scope="col" class="num col-extra">Marge</th><th scope="col" class="num col-extra">Entrée</th>' +
       '<th scope="col" class="num col-extra">Sortie</th><th scope="col" class="num col-extra">Durée</th>' +
       '<th scope="col" class="num">Résultat</th>', rows);
@@ -219,8 +219,9 @@ window.RikiApp = (function () {
       note.className = "sim-note";
       el.notice.parentNode.insertBefore(note, el.notice);
     }
-    note.innerHTML = '<span class="sim-tag">Simulation</span>Résultats réels du compte appliqués à un capital de départ de <strong>' +
-      D.number(data.simulation.capital, 0) + D.NBSP + data.account.currency + "</strong>. Les pourcentages sont ceux du compte réel. " +
+    // Version longue sur ordinateur ; sur mobile, seul l'avertissement reste (le capital est déjà dans l'en-tête).
+    note.innerHTML = '<span class="sim-tag">Simulation</span><span class="sim-long">Résultats réels du compte appliqués à un capital de départ de <strong>' +
+      D.number(data.simulation.capital, 0) + D.NBSP + data.account.currency + "</strong>. Les pourcentages sont ceux du compte réel. </span>" +
       "Les performances passées ne garantissent pas les résultats futurs.";
   }
 

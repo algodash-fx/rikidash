@@ -616,6 +616,7 @@ button.cal-cell:hover { transform: translateY(-2px); filter: brightness(1.15); }
   border-radius: var(--radius);
 }
 .hero-kpi-label { color: var(--text-muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.lbl-short, .market-mini { display: none; }          /* versions courtes : mobile seulement */
 .hero-kpi-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ------------------------------------------- simulation (site public) */
@@ -877,6 +878,56 @@ button.cal-cell:hover { transform: translateY(-2px); filter: brightness(1.15); }
   .stat { padding: 14px; }
   .stat-value { font-size: 18px; }
   .segmented button { padding: 6px 10px; }
+}
+
+/*
+ * Mobile allégé (≤ 640 px, décision du 06.12.2026) : on garde l'essentiel.
+ * Accueil : 4 indicateurs dans un seul bandeau, solde + mois, semaine sans le détail, 6 derniers trades.
+ * Calendrier : semaines en liste. Stratégies : tuiles 2 par ligne, marchés en lignes compactes.
+ */
+@media (max-width: 640px) {
+  .sim-long { display: none; }
+  .sim-note { font-size: 12px; }
+
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 12px 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .hero-kpi { align-items: center; gap: 3px; padding: 0 4px; background: none; border: 0; border-radius: 0; text-align: center; }
+  .hero-kpi + .hero-kpi { border-left: 1px solid var(--border); }
+  .hero-kpi-label { font-size: 11px; }
+  .hero-kpi-value { font-size: 17px; }
+  .lbl-long { display: none; }
+  .lbl-short { display: inline; }
+
+  .stat-desktop, .row-desktop, .card.is-empty { display: none; }
+  .chart-body { height: 210px; }
+  #trades .col-side { display: none; }
+  #trades .table-scroll { max-height: none; }
+  #trades tbody tr:nth-child(n+7) { display: none; }
+
+  .cal-weeks-mobile { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cal-weeks-mobile .cal-week { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; }
+
+  .strategies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .strategy { gap: 6px; padding: 14px; }
+  .strategy-detail { display: none; }
+  .strategy-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strategy-pnl { font-size: 17px; white-space: nowrap; }
+  .strategy-meta .pill:nth-child(n+3) { display: none; }   /* garde le % et le nombre de trades */
+  body[data-page="marches"] .bars-body { display: none; }   /* graphique en double avec la liste des marchés */
+
+  .markets { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .market { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 12px 14px; }
+  .market:hover { transform: none; }
+  .market-head { grid-column: 1; font-size: 15px; }
+  .market-pnl { grid-column: 2; grid-row: 1 / span 2; font-size: 16px; white-space: nowrap; }
+  .market-mini { display: block; grid-column: 1; color: var(--text-muted); font-size: 12px; }
+  .market .winbar, .market-stats { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
