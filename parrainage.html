@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="robots" content="noindex">
+  <title>Parrainage · RikiDash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- Page de la version admin uniquement (scripts/admin.py) : jamais publiée sur GitHub Pages. -->
+<body data-page="parrainage">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <h1 class="page-title">Parrainage</h1>
+
+    <header class="toolbar">
+      <span class="account-pill"><span class="live-dot" id="live-dot"></span>Version privée</span>
+      <span class="updated" id="saved"></span>
+    </header>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- Chiffres clés -->
+    <section class="stats" id="stats" aria-label="Bilan du parrainage"></section>
+
+    <div class="split split-form">
+      <!-- Commissions mois par mois -->
+      <section class="card chart-card" aria-label="Commissions par mois">
+        <div class="chart-head">
+          <div>
+            <h2 class="card-title">Commissions par mois</h2>
+            <span class="chart-total is-positive" id="chart-total"></span>
+          </div>
+        </div>
+        <div class="chart-body bars-body">
+          <canvas id="chart" role="img" aria-label="Commissions reçues chaque mois"></canvas>
+          <div class="block-state" id="chart-state"></div>
+        </div>
+      </section>
+
+      <!-- Saisie d'une commission -->
+      <section class="card">
+        <h2 class="card-title" id="form-title">Ajouter une commission</h2>
+        <form class="form" id="form" novalidate>
+          <label class="field">
+            <span>E-mail du filleul</span>
+            <input type="email" id="f-email" list="emails" autocomplete="off" required placeholder="prenom@exemple.com">
+            <datalist id="emails"></datalist>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Mois</span>
+              <input type="month" id="f-month" required>
+            </label>
+            <label class="field">
+              <span>Commission (USDT)</span>
+              <input type="number" id="f-amount" min="0" step="0.01" inputmode="decimal" required placeholder="0,00">
+            </label>
+          </div>
+          <label class="field">
+            <span>Note <em>(facultatif)</em></span>
+            <input type="text" id="f-note" maxlength="300" placeholder="ex. premier dépôt de 500 USDT">
+          </label>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="primary-button" type="submit" id="f-submit">Ajouter</button>
+            <button class="ghost-button" type="button" id="f-cancel" hidden>Annuler</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Filleuls : total par personne -->
+    <section class="card">
+      <h2 class="card-title">Filleuls <span class="count" id="people-count"></span></h2>
+      <div id="people"></div>
+    </section>
+
+    <!-- Détail mois par mois -->
+    <section class="card">
+      <h2 class="card-title">Détail par mois</h2>
+      <div id="months"></div>
+    </section>
+  </main>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/parrainage.js"></script>
+</body>
+</html>

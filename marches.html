@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Stratégies · RikiDash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="marches">
+  <!-- La barre latérale est remplie par js/layout.js (identique sur toutes les pages) -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <h1 class="page-title">Stratégies</h1>
+
+    <!-- Compte, devise, dernière mise à jour -->
+    <header class="toolbar">
+      <div class="account" id="account"><span class="account-pill skeleton skeleton-pill"></span></div>
+      <span class="badge" id="badge" hidden></span>
+      <span class="updated" id="updated"></span>
+      <button class="link-button" id="refresh" type="button">Actualiser</button>
+    </header>
+
+    <!-- Bandeau d'information : données d'exemple, données anciennes, erreur MoonX -->
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- Une tuile par stratégie (S1, S2, S3) : un clic filtre les marchés en dessous -->
+    <div class="section-head">
+      <h2 class="section-title">Résultat par stratégie</h2>
+      <div class="segmented" id="period" role="group" aria-label="Période"></div>
+    </div>
+    <section class="strategies" id="strategies" aria-label="Résultat par stratégie"></section>
+
+    <!-- Résultat par actif sur la période choisie -->
+    <section class="card chart-card" aria-label="Résultat par marché">
+      <div class="chart-head">
+        <div class="summary" id="summary"></div>
+      </div>
+      <div class="chart-body bars-body">
+        <canvas id="bars" role="img" aria-label="Résultat de chaque marché"></canvas>
+        <div class="block-state" id="bars-state"></div>
+      </div>
+    </section>
+
+    <!-- Une carte par marché -->
+    <section class="markets" id="markets" aria-label="Détail par marché"></section>
+
+    <!-- Trades du marché sélectionné -->
+    <section class="card" id="market-card" hidden>
+      <h2 class="card-title" id="market-title"></h2>
+      <div id="market-detail"></div>
+    </section>
+  </main>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/marches.js"></script>
+</body>
+</html>

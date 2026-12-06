@@ -1,0 +1,111 @@
+# Récupère les données MoonX une fois par jour à 18 h (heure suisse) et publie le dashboard sur GitHub Pages.
+name: Mettre à jour les données et publier
+
+on:
+  schedule:
+    # GitHub ne connaît que l'heure UTC : 16 h UTC = 18 h en été, 17 h UTC = 18 h en hiver.
+    # Les deux passages sont lancés ; seul celui qui tombe à 18 h en Suisse continue (étape « Heure suisse »).
+    - cron: "0 16,17 * * *"
+  push:
+    branches: [main]         # publie le site à chaque modification, SANS interroger MoonX
+  workflow_dispatch:         # bouton "Run workflow" : récupère MoonX tout de suite
+
+permissions:
+  contents: write            # pour le commit de maintien en activité (dernière étape)
+  pages: write
+  id-token: write
+
+# Un seul passage à la fois ; un nouveau passage remplace celui qui est en attente.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # Passage planifié : ne continue que s'il est 18 h en Suisse (une seule récupération MoonX par jour).
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - id: check
+        name: Heure suisse
+        run: |
+          hour=$(TZ=Europe/Zurich date +%H)
+          echo "Heure suisse : ${hour} h"
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "18" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  update:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # Après une modification du site (push) : on republie les dernières données en ligne,
+      # sans interroger MoonX. S'il n'y en a pas encore (première publication), on les récupère.
+      - name: Reprendre les données publiées
+        id: reuse
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p data
+          if curl -fsS "${{ steps.pages.outputs.base_url }}/data/dashboard.json" -o data/dashboard.json; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          else
+            rm -f data/dashboard.json
+          fi
+
+      # La clé vient des secrets du dépôt : elle n'apparaît ni dans le code,
+      # ni dans les journaux, ni dans le fichier de données.
+      # --public : le vrai solde n'est jamais publié (montants ramenés à 1 000 USDT de départ).
+      - name: Récupérer les données MoonX
+        if: steps.reuse.outputs.done != 'true'
+        env:
+          MOONX_MCP_TOKEN: ${{ secrets.MOONX_MCP_TOKEN }}
+          MOONX_TOOLS: ${{ vars.MOONX_TOOLS }}
+          # Dernières données publiées : historique conservé et réutilisé si MoonX est en panne.
+          PREVIOUS_DATA_URL: ${{ steps.pages.outputs.base_url }}/data/dashboard.json
+        run: python3 scripts/fetch_moonx.py --public --out data/dashboard.json
+
+      # Seuls les fichiers du site sont publiés (pas les scripts ni la configuration).
+      # Les pages de la version admin (parrainage) ne sont jamais publiées.
+      # Chaque fichier CSS ou JS reçoit le numéro de version (?v=...) pour éviter le cache périmé.
+      - name: Préparer le site
+        run: |
+          mkdir _site
+          cp -r *.html favicon.svg css js data _site/
+          rm -f _site/parrainage.html _site/js/parrainage.js
+          rm -rf _site/prive
+          version=${GITHUB_SHA::7}
+          sed -i -E "s#(href|src)=\"((css|js)/[^\"?]+)\"#\1=\"\2?v=${version}\"#g" _site/*.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      # GitHub désactive les tâches planifiées d'un dépôt sans activité depuis 60 jours.
+      # Un petit commit tous les 30 jours évite cette coupure.
+      - name: Maintenir la planification active
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( ($(date +%s) - last) / 86400 )) -ge 30 ]; then
+            date -u +%Y-%m-%d > .github/heartbeat
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/heartbeat
+            git commit -m "Maintien de la planification"
+            git push
+          fi

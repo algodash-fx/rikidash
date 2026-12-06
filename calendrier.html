@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Calendrier · RikiDash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="calendrier">
+  <!-- La barre latérale est remplie par js/layout.js (identique sur toutes les pages) -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <h1 class="page-title">Calendrier</h1>
+
+    <!-- Compte, devise, dernière mise à jour -->
+    <header class="toolbar">
+      <div class="account" id="account"><span class="account-pill skeleton skeleton-pill"></span></div>
+      <span class="badge" id="badge" hidden></span>
+      <span class="updated" id="updated"></span>
+      <button class="link-button" id="refresh" type="button">Actualiser</button>
+    </header>
+
+    <!-- Bandeau d'information : données d'exemple, données anciennes, erreur MoonX -->
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- Calendrier du mois : une case par jour, un résumé par semaine -->
+    <section class="card calendar-card" aria-label="Résultats par jour">
+      <div class="calendar-head" id="calendar-head"></div>
+      <div id="calendar"></div>
+    </section>
+
+    <!-- Trades fermés du jour sélectionné -->
+    <section class="card" id="day-card" hidden>
+      <div class="detail-head">
+        <h2 class="card-title" id="day-title"></h2>
+        <div class="detail-summary" id="day-summary"></div>
+      </div>
+      <div id="day-detail"></div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/calendrier.js"></script>
+</body>
+</html>

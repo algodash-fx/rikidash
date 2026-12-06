@@ -1,0 +1,16 @@
+# Clé locale du connecteur MoonX : ne jamais publier
+.env
+
+# Données privées de la version admin (parrainage : e-mails, commissions) : jamais publiées
+prive/
+
+# Réponses brutes de MoonX (diagnostic --dump) : jamais publiées
+debug/
+
+# Dossiers générés
+_site/
+__pycache__/
+.claude/
+
+# Fichier de données : généré par le script, jamais versionné
+data/dashboard.json

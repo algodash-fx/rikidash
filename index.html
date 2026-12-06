@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Accueil · RikiDash</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="accueil">
+  <!-- La barre latérale est remplie par js/layout.js (identique sur toutes les pages) -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+    <h1 class="page-title">Accueil</h1>
+
+    <!-- Compte, devise, dernière mise à jour -->
+    <header class="toolbar">
+      <div class="account" id="account"><span class="account-pill skeleton skeleton-pill"></span></div>
+      <span class="badge" id="badge" hidden></span>
+      <span class="updated" id="updated"></span>
+      <button class="link-button" id="refresh" type="button">Actualiser</button>
+    </header>
+
+    <!-- Bandeau d'information : données d'exemple, données anciennes, erreur MoonX -->
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- Indicateurs du trading sur tout l'historique -->
+    <section class="kpis" id="hero" aria-label="Indicateurs du trading"></section>
+
+    <!-- Chiffres clés -->
+    <section class="stats" id="stats" aria-label="Chiffres clés"></section>
+
+    <div class="split">
+      <!-- Courbe du résultat cumulé -->
+      <section class="card chart-card" aria-label="Évolution du résultat">
+        <div class="chart-head">
+          <div>
+            <h2 class="card-title">Résultat cumulé</h2>
+            <span class="chart-total" id="chart-total"></span>
+          </div>
+          <div class="chart-controls">
+            <div class="segmented" id="mode" role="group" aria-label="Unité de la courbe"></div>
+            <div class="segmented" id="period" role="group" aria-label="Période affichée"></div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart" role="img" aria-label="Courbe du résultat réalisé cumulé"></canvas>
+          <div class="block-state" id="chart-state"></div>
+        </div>
+      </section>
+
+      <!-- Bilan de la semaine en cours -->
+      <section class="card week-card">
+        <h2 class="card-title">Cette semaine <span class="card-sub" id="week-range"></span></h2>
+        <div id="week"></div>
+      </section>
+    </div>
+
+    <!-- Positions ouvertes -->
+    <section class="card">
+      <h2 class="card-title">Positions en cours <span class="count" id="positions-count"></span></h2>
+      <div id="positions"></div>
+    </section>
+
+    <!-- Derniers trades fermés -->
+    <section class="card">
+      <h2 class="card-title">Derniers trades fermés</h2>
+      <div id="trades"></div>
+    </section>
+  </main>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/accueil.js"></script>
+</body>
+</html>
