@@ -21,22 +21,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Passage planifié : ne continue que s'il est 18 h en Suisse (une seule récupération MoonX par jour).
+  # Passage planifié : une seule récupération MoonX par jour, pour la « journée » qui commence à 18 h en Suisse.
+  # GitHub retarde souvent les tâches planifiées de plusieurs heures : on ne regarde donc pas l'heure exacte,
+  # on récupère seulement si les données publiées sont plus anciennes que le dernier 18 h suisse passé.
   gate:
     runs-on: ubuntu-latest
     outputs:
       go: ${{ steps.check.outputs.go }}
     steps:
       - id: check
-        name: Heure suisse
+        name: Données du jour déjà publiées ?
+        env:
+          DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/dashboard.json
         run: |
-          hour=$(TZ=Europe/Zurich date +%H)
-          echo "Heure suisse : ${hour} h"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "18" ]; then
-            echo "go=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=false" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          last=$(curl -fsS "$DATA_URL" | python3 -c "import sys,json; d=json.load(sys.stdin); print((d.get('status') or {}).get('lastSuccessAt') or d.get('generatedAt') or '')" || true)
+          go=$(LAST="$last" python3 -c "
+          import os
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          z = ZoneInfo('Europe/Zurich')
+          now = datetime.now(z)
+          cut = now.replace(hour=18, minute=0, second=0, microsecond=0)
+          if now < cut:
+              cut -= timedelta(days=1)
+          last = os.environ['LAST']
+          if not last:
+              print('true')
+          else:
+              t = datetime.fromisoformat(last.replace('Z', '+00:00'))
+              print('true' if t < cut else 'false')
+          print('Dernier 18 h suisse :', cut, '| données publiées :', last or 'aucune', file=__import__('sys').stderr)
+          ")
+          echo "go=${go}" >> "$GITHUB_OUTPUT"
 
   update:
     needs: gate
