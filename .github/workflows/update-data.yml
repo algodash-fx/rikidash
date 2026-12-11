@@ -3,9 +3,9 @@ name: Mettre à jour les données et publier
 
 on:
   schedule:
-    # GitHub ne connaît que l'heure UTC : 16 h UTC = 18 h en été, 17 h UTC = 18 h en hiver.
-    # Les deux passages sont lancés ; seul celui qui tombe à 18 h en Suisse continue (étape « Heure suisse »).
-    - cron: "0 16,17 * * *"
+    # GitHub retarde les tâches planifiées de plusieurs heures et en saute : on tente toutes les 30 minutes.
+    # MoonX n'est interrogé que par la première tentative après 18 h en Suisse (scripts/due.py).
+    - cron: "17,47 * * * *"
   push:
     branches: [main]         # publie le site à chaque modification, SANS interroger MoonX
   workflow_dispatch:         # bouton "Run workflow" : récupère MoonX tout de suite
@@ -15,51 +15,47 @@ permissions:
   pages: write
   id-token: write
 
-# Un seul passage à la fois ; un nouveau passage remplace celui qui est en attente.
+# Les passages planifiés se suivent un par un (jamais deux récupérations en même temps),
+# sans jamais annuler une publication du site (push).
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'schedule' && 'planifie' || format('site-{0}', github.run_id) }}
+  cancel-in-progress: false
 
 jobs:
   # Passage planifié : une seule récupération MoonX par jour, pour la « journée » qui commence à 18 h en Suisse.
-  # GitHub retarde souvent les tâches planifiées de plusieurs heures : on ne regarde donc pas l'heure exacte,
-  # on récupère seulement si les données publiées sont plus anciennes que le dernier 18 h suisse passé.
+  # Continue seulement si les données publiées sont plus anciennes que le dernier 18 h suisse passé,
+  # et si aucun essai n'a déjà eu lieu dans la même tranche de 3 heures (marque en cache).
   gate:
     runs-on: ubuntu-latest
     outputs:
-      go: ${{ steps.check.outputs.go }}
+      go: ${{ github.event_name != 'schedule' || (steps.check.outputs.go == 'true' && steps.tried.outputs.cache-hit != 'true') }}
+      key: ${{ steps.check.outputs.key }}
     steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
       - id: check
         name: Données du jour déjà publiées ?
+        if: github.event_name == 'schedule'
         env:
           DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/dashboard.json
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          last=$(curl -fsS "$DATA_URL" | python3 -c "import sys,json; d=json.load(sys.stdin); print((d.get('status') or {}).get('lastSuccessAt') or d.get('generatedAt') or '')" || true)
-          go=$(LAST="$last" python3 -c "
-          import os
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          z = ZoneInfo('Europe/Zurich')
-          now = datetime.now(z)
-          cut = now.replace(hour=18, minute=0, second=0, microsecond=0)
-          if now < cut:
-              cut -= timedelta(days=1)
-          last = os.environ['LAST']
-          if not last:
-              print('true')
-          else:
-              t = datetime.fromisoformat(last.replace('Z', '+00:00'))
-              print('true' if t < cut else 'false')
-          print('Dernier 18 h suisse :', cut, '| données publiées :', last or 'aucune', file=__import__('sys').stderr)
-          ")
-          echo "go=${go}" >> "$GITHUB_OUTPUT"
+          curl -fsS "${DATA_URL}?t=$(date +%s)" -o published.json || true
+          python3 scripts/due.py published.json | tee -a "$GITHUB_OUTPUT"
+      - id: tried
+        name: Essai déjà fait ?
+        if: steps.check.outputs.go == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .moonx-essai
+          key: ${{ steps.check.outputs.key }}
+          lookup-only: true
 
   update:
     needs: gate
     if: needs.gate.outputs.go == 'true'
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -83,6 +79,16 @@ jobs:
           else
             rm -f data/dashboard.json
           fi
+
+      # Marque l'essai avant d'interroger MoonX : même si la suite échoue, pas de nouvel essai avant 3 heures.
+      - name: Noter l'essai
+        if: github.event_name == 'schedule'
+        run: date -u > .moonx-essai
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'schedule'
+        with:
+          path: .moonx-essai
+          key: ${{ needs.gate.outputs.key }}
 
       # La clé vient des secrets du dépôt : elle n'apparaît ni dans le code,
       # ni dans les journaux, ni dans le fichier de données.

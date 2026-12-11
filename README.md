@@ -10,7 +10,7 @@ Deux versions :
 
 ## Comment ça marche
 
-1. Chaque jour à 18 h (heure suisse), une tâche GitHub Actions lance `scripts/fetch_moonx.py` : une seule lecture MoonX par jour. Une modification du site le republie sans interroger MoonX ; le bouton « Run workflow » (onglet Actions) force une mise à jour immédiate.
+1. Chaque jour, dès que possible après 18 h (heure suisse ; GitHub peut avoir du retard), une tâche GitHub Actions lance `scripts/fetch_moonx.py` : une seule lecture MoonX par jour. Une modification du site le republie sans interroger MoonX ; le bouton « Run workflow » (onglet Actions) force une mise à jour immédiate.
 2. Le script se connecte au **connecteur MCP de MoonX** (`https://api.moon-x.io/mcp`) et lit, en **lecture seule**, le solde, les positions ouvertes, l'historique des trades et, si le connecteur le propose, les dépôts et retraits. Il écrit ensuite `data/dashboard.json`.
 3. Le site est publié sur GitHub Pages. Les pages ne lisent que ce fichier : le navigateur ne parle jamais à MoonX.
 
@@ -48,7 +48,7 @@ Les jours et les semaines (du lundi au dimanche) sont comptés en **heure suisse
 | `scripts/fetch_moonx.py` | Récupération MoonX (Python, sans dépendance) |
 | `scripts/admin.py`, `RikiDash Admin.bat` | Version admin locale (serveur sur 127.0.0.1:8767) |
 | `prive/parrainage.json` | Données du parrainage, créées par la version admin (ignoré par git) |
-| `.github/workflows/update-data.yml` | Planification (18 h chaque jour) et publication |
+| `.github/workflows/update-data.yml` | Planification (une récupération par jour, après 18 h) et publication |
 | `.env.example` | Modèle de configuration locale |
 
 ## Lancer sur ton PC
