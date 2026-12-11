@@ -27,8 +27,12 @@
   };
 
   var el = {};
-  ["hero", "stats", "mode", "period", "chart", "chart-state", "chart-total", "positions", "positions-count",
+  ["hero", "stats", "mobile-summary", "mode", "period", "chart", "chart-state", "chart-total", "positions", "positions-count",
     "week", "week-range", "trades"].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  // Téléphone : courbe toujours en USDT (le bouton « % » n'y est pas affiché) et sans échelle verticale.
+  var PHONE = window.matchMedia("(max-width: 640px)");
+  function chartMode() { return App.mode(PHONE.matches ? "money" : state.mode); }
 
   // ---------------------------------------------------- états de chargement
 
@@ -36,6 +40,7 @@
     el.hero.innerHTML = new Array(5).join('<div class="hero-kpi"><span class="skeleton skeleton-line"></span></div>');
     el.stats.innerHTML = new Array(5).join('<div class="card stat"><span class="skeleton skeleton-line"></span>' +
       '<span class="skeleton skeleton-line is-big"></span></div>');
+    el["mobile-summary"].innerHTML = '<span class="skeleton skeleton-line is-big"></span><span class="skeleton skeleton-line"></span>';
     el["chart-state"].innerHTML = '<span class="skeleton skeleton-chart"></span>';
     el["chart-total"].textContent = "";
     var lines = new Array(5).join('<span class="skeleton skeleton-line"></span>');
@@ -48,6 +53,7 @@
     var block = '<div class="block-state">' + App.stateHtml(error.message, true) + "</div>";
     el.hero.innerHTML = "";
     el.stats.innerHTML = "";
+    el["mobile-summary"].innerHTML = "";
     el.mode.innerHTML = "";
     el.period.innerHTML = "";
     el["chart-total"].textContent = "";
@@ -113,6 +119,29 @@
         data.positions.length ? "Latent " + D.money(latent, cur, true) : "Aucune position", D.tone(latent), "stat-desktop");
   }
 
+  /* Résumé du téléphone : un grand chiffre, puis semaine, mois et réussite. Remplace les deux blocs ci-dessus. */
+  function renderMobileSummary(data) {
+    var cur = data.account.currency;
+    var today = D.today();
+    var all = D.periodResult(data, "0000-00-00");
+    var week = D.periodResult(data, D.weekStart(today));
+    var month = D.periodResult(data, today.slice(0, 8) + "01");
+
+    function item(label, value, tone) {
+      return '<div><span class="ms-label">' + label + '</span><span class="ms-value ' + (tone || "") + '">' +
+        D.escapeHtml(value) + "</span></div>";
+    }
+
+    el["mobile-summary"].innerHTML =
+      '<span class="ms-label">' + (data.simulation ? "Valeur simulée" : "Solde") + "</span>" +
+      '<span class="ms-total">' + D.money(data.account.balance, cur) + "</span>" +
+      '<span class="ms-gain ' + D.tone(all.pnl) + '">' + D.percent(all.pct) + " depuis le début</span>" +
+      '<div class="ms-row">' +
+      item("Semaine", D.percent(week.pct), D.tone(week.pnl)) +
+      item("Mois", D.percent(month.pct), D.tone(month.pnl)) +
+      item("Réussite", all.winRate === null ? "–" : D.number(all.winRate, 0) + " %") + "</div>";
+  }
+
   // ------------------------------------------------------------------ courbe
 
   function renderControls(data) {
@@ -147,7 +176,7 @@
 
     var startBalance = result.startBalance;
     var toValue = function (cum) {
-      return App.mode(state.mode) === "pct" ? (startBalance > 0 ? cum / startBalance * 100 : 0) : cum;
+      return chartMode() === "pct" ? (startBalance > 0 ? cum / startBalance * 100 : 0) : cum;
     };
     var points = [{ label: cutoff ? D.day(cutoff, false) : "Départ", value: 0, extra: null }];
     var cumulative = 0;
@@ -233,9 +262,10 @@
           x: {
             grid: { display: false },
             border: { color: "rgba(255, 255, 255, 0.1)" },
-            ticks: { maxTicksLimit: 7, maxRotation: 0, autoSkipPadding: 24 }
+            ticks: { maxTicksLimit: PHONE.matches ? 4 : 7, maxRotation: 0, autoSkipPadding: 24 }
           },
           y: {
+            display: !PHONE.matches,
             border: { display: false },
             grid: {
               color: function (context) {
@@ -245,7 +275,7 @@
             ticks: {
               maxTicksLimit: 6,
               callback: function (value) {
-                return App.mode(state.mode) === "pct"
+                return chartMode() === "pct"
                   ? D.number(value, Math.abs(value) < 10 && value % 1 !== 0 ? 1 : 0) + " %"
                   : D.compact(value).replace(/^\+/, "");
               }
@@ -269,7 +299,7 @@
               label: function (context) {
                 var point = context.dataset.points[context.dataIndex];
                 var currency = App.data().account.currency;
-                var lines = [App.mode(state.mode) === "pct"
+                var lines = [chartMode() === "pct"
                   ? "Cumulé : " + D.percent(point.value)
                   : "Cumulé : " + D.money(point.value, currency, true)];
                 if (point.extra !== null) {
@@ -296,7 +326,7 @@
     var total = series.total;
     el["chart-total"].className = "chart-total " + D.tone(total.pnl);
     el["chart-total"].textContent = D.isMasked() ? D.percent(total.pct)
-      : D.money(total.pnl, data.account.currency, true) + " · " + D.percent(total.pct);
+      : D.money(total.pnl, data.account.currency, true) + (PHONE.matches ? "" : " · " + D.percent(total.pct));
     el["chart-state"].innerHTML = "";
     if (!state.chart) state.chart = createChart();
 
@@ -384,6 +414,7 @@
   function render(data) {
     renderHero(data);
     renderStats(data);
+    renderMobileSummary(data);
     renderControls(data);
     renderChart(data);
     renderPositions(data);

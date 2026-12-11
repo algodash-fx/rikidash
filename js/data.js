@@ -15,7 +15,9 @@ window.RikiData = (function () {
   var NBSP = " ";
   // Site public : montants simulés sur un capital de départ choisi par le visiteur.
   // Version admin (scripts/admin.py, port 8767 sur ton PC) : vrais montants.
-  var ADMIN = location.port === "8767" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // Artefact Claude (version admin accessible partout) : window.RikiArtifact fournit les données.
+  var ARTIFACT = window.RikiArtifact || null;
+  var ADMIN = Boolean(ARTIFACT) || (location.port === "8767" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   var CAPITALS = [1200, 2000, 2500, 3000, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000, 20000, 30000, 40000];
   var DEFAULT_CAPITAL = 1200;
   var MASK = "•••";                         // montant caché (mode « masquer les montants »)
@@ -70,11 +72,12 @@ window.RikiData = (function () {
 
   /* Charge le fichier de données. Rejette avec { code, message } si rien n'est affichable. */
   function load() {
-    return fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
+    var source = ARTIFACT ? ARTIFACT.loadDashboard() : fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.json();
-      })
+      });
+    return source
       .catch(function () {
         throw { code: "NETWORK", message: message("NETWORK") };
       })

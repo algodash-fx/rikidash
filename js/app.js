@@ -145,7 +145,7 @@ window.RikiApp = (function () {
       var protect = [p.takeProfit ? "TP " + D.price(p.takeProfit) : "", p.stopLoss ? "SL " + D.price(p.stopLoss) : ""]
         .filter(Boolean).join(" · ");
       return "<tr>" +
-        "<td>" + (p.openTime ? D.dateTime(p.openTime) : "–") + "</td>" +
+        '<td class="col-open">' + (p.openTime ? D.dateTime(p.openTime) : "–") + "</td>" +
         symbolCell(p) +
         "<td>" + sideBadge(p) + "</td>" +
         '<td class="num col-extra">' + (p.margin == null ? "–" : D.money(p.margin, currency)) + "</td>" +
@@ -156,7 +156,7 @@ window.RikiApp = (function () {
         "</tr>";
     }).join("");
     return wrapTable(false, "Positions en cours",
-      '<th scope="col">Ouverture</th><th scope="col">Marché</th><th scope="col">Sens</th>' +
+      '<th scope="col" class="col-open">Ouverture</th><th scope="col">Marché</th><th scope="col">Sens</th>' +
       '<th scope="col" class="num col-extra">Marge</th><th scope="col" class="num col-extra">Entrée</th>' +
       '<th scope="col" class="num col-extra">Prix actuel</th><th scope="col" class="col-extra">TP / SL</th>' +
       '<th scope="col" class="num">Latent</th>', rows);
@@ -178,7 +178,7 @@ window.RikiApp = (function () {
     if (data.simulation) {
       // Site public : choix du capital de départ de la simulation.
       el.account.innerHTML = '<label class="account-pill capital-pick"><span class="live-dot' +
-        (status.ok === false ? " is-error" : "") + '"></span><span>Capital de départ</span>' +
+        (status.ok === false ? " is-error" : "") + '"></span><span class="lbl-long">Capital de départ</span><span class="lbl-short">Simulation avec</span>' +
         '<select id="capital" aria-label="Capital de départ de la simulation">' +
         D.CAPITALS.map(function (c) {
           return '<option value="' + c + '"' + (c === data.simulation.capital ? " selected" : "") + ">" +
@@ -191,7 +191,7 @@ window.RikiApp = (function () {
     renderSimNote(data);
     el.badge.hidden = false;
     el.badge.textContent = data.account.currency || "USDT";
-    el.updated.textContent = last ? "Mis à jour " + D.ago(last) : "";
+    el.updated.innerHTML = last ? '<span class="lbl-long">Mis à jour </span>' + D.escapeHtml(D.ago(last)) : "";
     el.updated.title = last ? "Dernière récupération réussie : " + D.dateTime(last) : "";
 
     var text = "";

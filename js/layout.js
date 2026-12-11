@@ -21,7 +21,7 @@
       icon: "M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" }
   ];
   var ADMIN_PORT = "8767";
-  var isAdmin = location.port === ADMIN_PORT && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var isAdmin = Boolean(window.RikiArtifact) || (location.port === ADMIN_PORT && /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   if (isAdmin) document.body.classList.add("is-admin");
 
   // Logo : le nom seul, « Riki » en vert et « Dash » en blanc.
@@ -50,6 +50,13 @@
     '<button class="hamburger" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">' +
     "<span></span><span></span><span></span></button>" + LOGO;
   document.body.insertBefore(topbar, document.body.firstChild);
+
+  // --- Barre d'onglets en bas, téléphone uniquement (remplace le menu hamburger) ---
+  var tabs = document.createElement("nav");
+  tabs.className = "tabbar";
+  tabs.setAttribute("aria-label", "Navigation principale");
+  tabs.innerHTML = '<ul>' + links + "</ul>";
+  document.body.appendChild(tabs);
 
   var overlay = document.createElement("div");
   overlay.className = "overlay";

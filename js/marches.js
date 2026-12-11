@@ -24,7 +24,7 @@
                 selected: null, chart: null };
 
   var el = {};
-  ["strategies", "period", "summary", "bars", "bars-state", "markets", "market-card", "market-title", "market-detail"]
+  ["strategies", "strategy-hint", "period", "summary", "bars", "bars-state", "markets", "market-card", "market-title", "market-detail"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
 
   // ------------------------------------------------------------------ calculs
@@ -122,8 +122,13 @@
         (s.open ? '<span class="pill ' + D.tone(s.latent) + '">' + D.plural(s.open, "position") + " · " +
           D.signed(s.latent) + "</span>" : "") +
         "</span>" +
+        '<span class="strategy-mini">' + (s.count ? D.plural(s.count, "trade") + " · " + D.number(s.winRate, 0) + " % réussis" : "Aucun trade") + "</span>" +
         '<span class="strategy-detail">' + D.escapeHtml(st.detail) + "</span></button>";
     }).join("");
+    // Téléphone : sans stratégie choisie, la liste des marchés reste repliée (voir css/style.css).
+    var chosen = built.strategies.filter(function (s) { return s.strategy.id === state.strategy; })[0];
+    document.body.classList.toggle("has-strategy", Boolean(chosen));
+    el["strategy-hint"].textContent = chosen ? "Marchés · " + chosen.strategy.name : "Touche une stratégie pour voir ses marchés.";
   }
 
   function renderSummary(data, built) {
@@ -257,7 +262,7 @@
     render(App.data());
     var again = document.querySelector('[data-market="' + symbol + '"]');
     if (again) again.focus();
-    if (state.selected && !REDUCED_MOTION) el["market-card"].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (state.selected) el["market-card"].scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "nearest" });
   }
 
   document.addEventListener("click", function (event) {
@@ -271,6 +276,10 @@
       state.strategy = state.strategy === target.dataset.strategy ? null : target.dataset.strategy;   // second clic : tout
       App.remember("strategy", state.strategy || "");
       render(App.data());
+      // Téléphone : amène les marchés de la stratégie touchée à l'écran.
+      if (state.strategy && window.matchMedia("(max-width: 640px)").matches) {
+        el["strategy-hint"].scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
+      }
     } else if (target.dataset.market) {
       select(target.dataset.market);
     }

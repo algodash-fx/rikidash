@@ -63,11 +63,12 @@
   // ---------------------------------------------------- lecture / écriture
 
   function load() {
-    return fetch(API + "?t=" + Date.now(), { cache: "no-store" })
+    var source = window.RikiArtifact ? window.RikiArtifact.loadReferrals() : fetch(API + "?t=" + Date.now(), { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.json();
-      })
+      });
+    return source
       .then(function (data) {
         state.entries = data.entries || [];
         state.ready = true;
@@ -77,8 +78,10 @@
       .catch(function () {
         state.ready = false;
         el["live-dot"].classList.add("is-error");
-        showNotice("Cette page ne fonctionne que dans la version admin, sur ton PC : " +
-          "double-clique sur « RikiDash Admin.bat » dans le dossier du projet.", true);
+        showNotice(window.RikiArtifact
+          ? "Parrainage indisponible pour le moment : vérifie que tu es connecté à claude.ai, puis recharge la page."
+          : "Cette page ne fonctionne que dans la version admin, sur ton PC : " +
+            "double-clique sur « RikiDash Admin.bat » dans le dossier du projet.", true);
         el.form.querySelectorAll("input, button").forEach(function (input) { input.disabled = true; });
         render();
       });
@@ -90,7 +93,7 @@
     state.entries = entries;
     render();
     el["f-submit"].disabled = true;
-    return fetch(API, {
+    var request = window.RikiArtifact ? window.RikiArtifact.saveReferrals(entries) : fetch(API, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ entries: entries })
@@ -99,7 +102,8 @@
         if (!response.ok) throw new Error(body.error || "Enregistrement impossible.");
         return body;
       });
-    }).then(function (data) {
+    });
+    return request.then(function (data) {
       state.entries = data.entries;
       el.saved.textContent = "Enregistré à l’instant";
       showNotice("");

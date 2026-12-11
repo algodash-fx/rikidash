@@ -29,6 +29,9 @@
     <!-- Bandeau d'information : données d'exemple, données anciennes, erreur MoonX -->
     <p class="notice" id="notice" role="status" hidden></p>
 
+    <!-- Résumé affiché uniquement sur téléphone (remplace les deux blocs suivants) -->
+    <section class="mobile-summary" id="mobile-summary" aria-label="Résumé"></section>
+
     <!-- Indicateurs du trading sur tout l'historique -->
     <section class="kpis" id="hero" aria-label="Indicateurs du trading"></section>
 
@@ -55,7 +58,7 @@
       </section>
 
       <!-- Bilan de la semaine en cours -->
-      <section class="card week-card">
+      <section class="card week-card" aria-label="Cette semaine">
         <h2 class="card-title">Cette semaine <span class="card-sub" id="week-range"></span></h2>
         <div id="week"></div>
       </section>
@@ -71,6 +74,7 @@
     <section class="card">
       <h2 class="card-title">Derniers trades fermés</h2>
       <div id="trades"></div>
+      <a class="more-link" href="calendrier.html">Voir tous les trades par jour</a>
     </section>
   </main>
 

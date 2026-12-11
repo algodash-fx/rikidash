@@ -140,7 +140,7 @@
           "</button>";
       }
 
-      var weekHtml = '<div class="cal-week"><span class="cal-week-name">Semaine ' + (week + 1) + "</span>";
+      var weekHtml = '<div class="cal-week' + (weekInfos.length ? "" : " is-empty") + '"><span class="cal-week-name">Semaine ' + (week + 1) + "</span>";
       if (weekInfos.length) {
         var weekTotal = total(weekInfos);
         weekHtml += '<span class="cal-week-total ' + D.tone(weekTotal) + '">' + formatValue(weekTotal, null) + "</span>" +
@@ -219,8 +219,9 @@
     render(App.data());
     var again = focus && document.querySelector(focus);
     if (again && !again.disabled) again.focus();
-    if (target.dataset.day && state.selected && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el["day-card"].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (target.dataset.day && state.selected) {
+      el["day-card"].scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: window.matchMedia("(max-width: 640px)").matches ? "start" : "nearest" });
     }
   });
 

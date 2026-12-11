@@ -880,54 +880,124 @@ button.cal-cell:hover { transform: translateY(-2px); filter: brightness(1.15); }
   .segmented button { padding: 6px 10px; }
 }
 
+.primary-button { min-height: 44px; padding: 0 22px; background: var(--accent); color: #04140f; border: 0; border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer; }
+.primary-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Éléments réservés au téléphone : masqués partout ailleurs. */
+.tabbar, .mobile-summary, .strategy-hint, .strategy-mini, .more-link { display: none; }
+
 /*
- * Mobile allégé (≤ 640 px, décision du 06.12.2026) : on garde l'essentiel.
- * Accueil : 4 indicateurs dans un seul bandeau, solde + mois, semaine sans le détail, 6 derniers trades.
- * Calendrier : semaines en liste. Stratégies : tuiles 2 par ligne, marchés en lignes compactes.
+ * Téléphone (≤ 640 px, refait le 11.12.2026) : une idée par écran, aucun chiffre répété.
+ * Onglets en bas à la place du hamburger. Accueil : résumé, courbe, positions, 4 derniers trades.
+ * Calendrier : mois + semaines avec trades. Stratégies : liste simple, marchés seulement après un appui.
  */
 @media (max-width: 640px) {
-  .sim-long { display: none; }
-  .sim-note { font-size: 12px; }
-
-  .kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    padding: 12px 2px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-  }
-  .hero-kpi { align-items: center; gap: 3px; padding: 0 4px; background: none; border: 0; border-radius: 0; text-align: center; }
-  .hero-kpi + .hero-kpi { border-left: 1px solid var(--border); }
-  .hero-kpi-label { font-size: 11px; }
-  .hero-kpi-value { font-size: 17px; }
   .lbl-long { display: none; }
   .lbl-short { display: inline; }
 
-  .stat-desktop, .row-desktop, .card.is-empty { display: none; }
-  .chart-body { height: 210px; }
-  #trades .col-side { display: none; }
+  /* --- Navigation --- */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .hamburger, .sidebar, .overlay { display: none; }
+  .topbar { justify-content: center; padding: 12px 16px; }
+  .tabbar {
+    display: block;
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 25;
+  }
+  .tabbar ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  .tabbar li { flex: 1 1 0; min-width: 0; }
+  .tabbar .nav-link {
+    flex-direction: column; justify-content: center; gap: 4px;
+    height: 64px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+    font-size: 11px;
+  }
+
+  /* --- En-tête : une seule ligne, avertissement en bas de page --- */
+  .main { display: flex; flex-direction: column; min-height: calc(100vh - 130px); padding: 14px 16px 20px; }
+  .main > * { flex: none; }
+  .page-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .toolbar { flex-wrap: nowrap; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .toolbar .badge, #refresh { display: none; }
+  .toolbar .account-pill { padding: 0; background: none; border: 0; font-size: 13px; white-space: nowrap; }
+  .toolbar .updated { font-size: 12px; text-align: right; white-space: nowrap; }
+  .toolbar .mask-button { flex: none; margin-left: 0; }
+  .sim-long { display: none; }
+  .sim-note { order: 99; margin: 18px 0 0; padding: 0; font-size: 12px; text-align: center; }
+  .sim-note .sim-tag { display: none; }                  /* déjà écrit dans l'en-tête */
+  .notice:not(.is-error) { margin: 0 0 14px; padding: 0; background: none; border: 0; color: var(--text-muted); font-size: 12px; }
+
+  /* --- Accueil --- */
+  .kpis, body[data-page="accueil"] .stats, .week-card, .card.is-empty { display: none; }
+  .mobile-summary { display: flex; flex-direction: column; margin-bottom: 18px; }
+  .ms-label { color: var(--text-muted); font-size: 13px; }
+  .ms-total { margin-top: 2px; font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+  .ms-gain { margin-top: 2px; font-size: 15px; font-weight: 600; }
+  .ms-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .ms-row > div { display: flex; flex-direction: column; gap: 2px; }
+  .ms-value { font-size: 17px; font-weight: 700; white-space: nowrap; }
+
+  body[data-page="accueil"] .chart-head { margin-bottom: 12px; }
+  #mode { display: none; }
+  #chart-total { font-size: 17px; }
+  .chart-controls, #period { width: 100%; }
+  #period { display: flex; }
+  #period button { flex: 1; min-height: 36px; padding: 6px 4px; }
+  body[data-page="accueil"] .chart-body { height: 180px; }
+
+  /* Tableaux : marché, date et résultat, rien d'autre. */
+  .trades .col-side, .trades .col-open, .trades .roe { display: none; }
+  .trades .strat { display: inline-block; margin: 0 0 0 6px; }
+  .trades td:first-child { white-space: nowrap; }
+  #trades td:first-child, #market-detail td:first-child, #day-detail td:first-child { color: var(--text-muted); font-size: 12px; }
   #trades .table-scroll { max-height: none; }
-  #trades tbody tr:nth-child(n+7) { display: none; }
+  #trades tbody tr:nth-child(n+5) { display: none; }
+  #trades thead, #positions thead, #market-detail thead, #day-detail thead { display: none; }
+  #market-detail td:nth-child(2) { display: none; }      /* le marché est déjà dans le titre */
+  #day-card, #market-card { scroll-margin: 70px 0 84px; }   /* barres du haut et du bas */
+  .more-link { display: block; padding: 14px 0 2px; color: var(--accent); font-size: 14px; text-align: center; text-decoration: none; }
 
-  .cal-weeks-mobile { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .cal-weeks-mobile .cal-week { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; }
+  /* --- Calendrier --- */
+  .calendar-head { gap: 12px; }
+  .cal-nav .ghost-button, .cal-stats-label, .cal-stats .pill { display: none; }
+  .cal-month { text-align: center; }
+  .cal-stats { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .cal-stats .segmented { order: 2; }
+  .cal-stats-total { font-size: 22px; }
+  .cal-cell { min-height: 48px; }
+  .cal-weeks-mobile { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cal-weeks-mobile .cal-week { flex-direction: row; align-items: center; justify-content: space-between; padding: 11px 4px; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+  .cal-weeks-mobile .cal-week.is-empty, .cal-weeks-mobile .pill { display: none; }
 
-  .strategies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .strategy { gap: 6px; padding: 14px; }
-  .strategy-detail { display: none; }
-  .strategy-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .strategy-pnl { font-size: 17px; white-space: nowrap; }
-  .strategy-meta .pill:nth-child(n+3) { display: none; }   /* garde le % et le nombre de trades */
-  body[data-page="marches"] .bars-body { display: none; }   /* graphique en double avec la liste des marchés */
-
-  .markets { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .market { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 12px 14px; }
-  .market:hover { transform: none; }
+  /* --- Stratégies --- */
+  .section-title, body[data-page="marches"] .chart-card { display: none; }
+  .strategies { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+  .strategy, .market {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px;
+    padding: 13px 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .strategy + .strategy, .market + .market { border-top: 1px solid var(--border); }
+  .strategy:hover, .market:hover { transform: none; }
+  .strategy[aria-pressed="true"], .market[aria-pressed="true"] { outline: 0; box-shadow: none; border-color: var(--border); }
+  .strategy-detail, .strategy-meta { display: none; }
+  .strategy-name { font-size: 15px; }
+  .strategy-mini, .market-mini { display: block; grid-column: 1; color: var(--text-muted); font-size: 12px; }
+  .strategy-pnl, .market-pnl { grid-column: 2; grid-row: 1 / span 2; font-size: 16px; white-space: nowrap; }
+  .strategy[aria-pressed="true"] .strategy-name, .market[aria-pressed="true"] .symbol { color: var(--accent); }
+  .strategy-hint { display: block; scroll-margin-top: 70px; margin: 16px 0 10px; color: var(--text-muted); font-size: 13px; text-align: center; }
+  .has-strategy .strategy-hint { color: var(--text); font-size: 15px; font-weight: 600; text-align: left; }
+  .markets { display: none; }
+  .has-strategy .markets { display: block; padding: 0 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+  .market { width: 100%; }
   .market-head { grid-column: 1; font-size: 15px; }
-  .market-pnl { grid-column: 2; grid-row: 1 / span 2; font-size: 16px; white-space: nowrap; }
-  .market-mini { display: block; grid-column: 1; color: var(--text-muted); font-size: 12px; }
-  .market .winbar, .market-stats { display: none; }
+  .market .strat, .market .pill, .market .winbar, .market-stats { display: none; }
+  body:not(.has-strategy) #market-card { display: none; }
+
+  /* --- Parrainage : total et mois, saisie, listes (le graphique répète le détail par mois) --- */
+  body[data-page="parrainage"] .stat:nth-child(1), body[data-page="parrainage"] .stat:nth-child(4),
+  body[data-page="parrainage"] .chart-card { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
